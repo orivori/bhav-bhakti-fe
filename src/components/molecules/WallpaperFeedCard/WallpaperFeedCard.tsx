@@ -12,6 +12,7 @@ import FeedMedia from '../FeedMedia/FeedMedia';
 import { FeedImage } from '@/components/atoms/FeedImage';
 import { Feed } from '@/types/feed';
 import { getFeedThumbnailUrl } from '@/utils/feedFields';
+import { useStillPreviewImage } from '@/hooks/useStillPreviewImage';
 import { goldenTempleTheme } from '@/styles/goldenTempleTheme';
 import { feedService } from '@/features/feed/services/feedService';
 import { useFeedStore } from '@/store/feedStore';
@@ -87,6 +88,10 @@ export default function WallpaperFeedCard({
   // Videos play once, then stop with a replay button (usePlayOnceVideo).
   const isVideo = !!feed.url && feed.mediaType === 'video';
   const playOnce = usePlayOnceVideo(String(feed.id), shouldMountVideo);
+  // Grid tiles show a still image's portrait thumbnail when it has one, and
+  // the full image otherwise or once the thumbnail failed to load
+  // (stillPreviewImage.ts).
+  const stillPreview = useStillPreviewImage(feed);
 
   if (variant === 'grid-tile') {
     // Pure visual tile: no title/description,
@@ -130,7 +135,15 @@ export default function WallpaperFeedCard({
               onFinish={playOnce.onFinish}
             />
           ) : !!feed.url && (
-            <FeedImage uri={feed.url} style={styles.gridImage} contentFit="contain" />
+            // Still image: the small thumbnail when there is one, else the
+            // full file (stillPreviewImage.ts). The tap opens the Viewing
+            // Window, which always loads the full feed.url.
+            <FeedImage
+              uri={stillPreview.uri}
+              style={styles.gridImage}
+              contentFit="contain"
+              onError={stillPreview.onError}
+            />
           )}
 
           {isVideo && playOnce.isFinished && (

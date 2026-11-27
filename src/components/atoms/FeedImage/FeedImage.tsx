@@ -31,6 +31,20 @@ export interface FeedImageProps {
   blurRadius?: number;
   transition?: number;
   accessibilityLabel?: string;
+  // Called when the image fails to load (e.g. a hub tile falling back from
+  // its thumbnail to the full image, stillTileImage.ts). Optional: every
+  // other caller is unchanged.
+  onError?: () => void;
+  // Optional smaller image shown until `uri` has loaded (the Viewing Window
+  // shows a still's thumbnail this way, stillPreviewImage.ts). Cached under
+  // its own storage-path key, never in place of `uri`.
+  placeholderUri?: string | null;
+}
+
+function sourceFor(uri: string | null | undefined) {
+  if (typeof uri !== 'string' || uri.length === 0) return null;
+  const cacheKey = imageCacheKey(uri);
+  return cacheKey ? { uri, cacheKey } : { uri };
 }
 
 const DEFAULT_TRANSITION_MS = 300;
@@ -42,12 +56,11 @@ export default function FeedImage({
   blurRadius,
   transition = DEFAULT_TRANSITION_MS,
   accessibilityLabel,
+  onError,
+  placeholderUri,
 }: FeedImageProps) {
-  const source = useMemo(() => {
-    if (typeof uri !== 'string' || uri.length === 0) return null;
-    const cacheKey = imageCacheKey(uri);
-    return cacheKey ? { uri, cacheKey } : { uri };
-  }, [uri]);
+  const source = useMemo(() => sourceFor(uri), [uri]);
+  const placeholder = useMemo(() => sourceFor(placeholderUri), [placeholderUri]);
 
   return (
     <Image
@@ -58,6 +71,9 @@ export default function FeedImage({
       transition={transition}
       blurRadius={blurRadius}
       accessibilityLabel={accessibilityLabel}
+      onError={onError}
+      placeholder={placeholder ?? undefined}
+      placeholderContentFit={placeholder ? contentFit : undefined}
     />
   );
 }

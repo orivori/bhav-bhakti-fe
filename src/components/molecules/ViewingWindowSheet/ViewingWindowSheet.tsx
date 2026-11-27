@@ -7,6 +7,7 @@ import { Feed } from '@/types/feed';
 import { useEffectivelyActive } from '@/hooks/useEffectivelyActive';
 import { useWallpaperActions } from '../WallpaperFeedCard/useWallpaperActions';
 import { getFeedThumbnailUrl } from '@/utils/feedFields';
+import { stillViewingWindowSources } from '@/utils/media/stillPreviewImage';
 import { toScreenshotContentType, useScreenshotContentType } from '@/utils/analytics/screenshotEvents';
 import { useFinishedVideoStore } from '@/store/finishedVideoStore';
 import { VideoReplayButton } from '../VideoReplayButton';
@@ -63,6 +64,10 @@ export default function ViewingWindowSheet({
 
   const mediaUrl = feed?.url;
   const thumbnailUrl = feed ? getFeedThumbnailUrl(feed) : null;
+  // A still: the FULL file is the image; its portrait thumbnail (if any) is
+  // only the placeholder shown until the full file has loaded
+  // (stillPreviewImage.ts). Share/download from here use feed.url.
+  const stillSources = feed ? stillViewingWindowSources(feed) : { uri: null, placeholderUri: null };
 
   // FeedVideo (expo-video) plays and pauses from code whenever shouldPlay
   // changes, so the expo-av workaround that lived here (an extra imperative
@@ -129,7 +134,12 @@ export default function ViewingWindowSheet({
               onFinish={handleFinish}
             />
           ) : mediaUrl ? (
-            <FeedImage uri={mediaUrl} style={styles.media} contentFit="contain" />
+            <FeedImage
+              uri={stillSources.uri}
+              placeholderUri={stillSources.placeholderUri}
+              style={styles.media}
+              contentFit="contain"
+            />
           ) : null}
 
           {mediaUrl && feed?.mediaType === 'video' && hasFinished && (
