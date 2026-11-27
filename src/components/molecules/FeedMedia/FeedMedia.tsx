@@ -11,6 +11,7 @@ import { FeedImage } from '@/components/atoms/FeedImage';
 import { Feed } from '@/types/feed';
 import { goldenTempleTheme } from '@/styles/goldenTempleTheme';
 import { getFeedThumbnailUrl } from '@/utils/feedFields';
+import { useStillPreviewImage } from '@/hooks/useStillPreviewImage';
 
 interface FeedMediaProps {
   // Renders the feed's single media item (url/mediaType/thumbnail/duration).
@@ -33,6 +34,9 @@ export default function FeedMedia({
   style,
 }: FeedMediaProps) {
   const thumbnailUrl = getFeedThumbnailUrl(feed);
+  // A still image (Search result card, list card): its portrait thumbnail
+  // when it has one, else the full file (stillPreviewImage.ts).
+  const stillPreview = useStillPreviewImage(feed);
   const duration = feed.duration;
 
   const handleMediaPress = () => {
@@ -46,7 +50,12 @@ export default function FeedMedia({
       case 'image':
         return (
           <TouchableOpacity onPress={handleMediaPress} activeOpacity={0.9}>
-            <FeedImage uri={feed.url} style={styles.media} contentFit="cover" />
+            <FeedImage
+              uri={stillPreview.uri}
+              style={styles.media}
+              contentFit="cover"
+              onError={stillPreview.onError}
+            />
           </TouchableOpacity>
         );
 

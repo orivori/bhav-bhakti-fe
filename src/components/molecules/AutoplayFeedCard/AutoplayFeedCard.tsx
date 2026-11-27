@@ -26,6 +26,7 @@ import { useUpdatePromptStore } from '@/store/updatePromptStore';
 import { selectIsAdFlowActive, useAdFlowStore } from '@/store/adFlowStore';
 import { formatCount } from '@/utils/formatCount';
 import { getFeedSubtitle, getFeedThumbnailUrl } from '@/utils/feedFields';
+import { useStillPreviewImage } from '@/hooks/useStillPreviewImage';
 import { shareContent } from '@/utils/shareContent';
 import { ensureMediaLibraryPermission } from '@/utils/mediaLibraryPermission';
 import { newPlayRequestId } from '@/utils/playRequest';
@@ -304,6 +305,11 @@ export default function AutoplayFeedCard({ feed, isActive, shouldMountVideo = tr
   // file the player caches under that id), else this feed's own id.
   const audioCacheKey = isStoryCard ? story.previewFeedId ?? feedIdStr : feedIdStr;
   const thumbnailUrl = getFeedThumbnailUrl(feed);
+  // A still image's picture (wallpaper / thought card, also the deep-link
+  // pin): its portrait thumbnail when it has one, else the full file, and the
+  // full file if the thumbnail fails (stillPreviewImage.ts). Share, Set as
+  // Status and download still use feed.url.
+  const stillPreview = useStillPreviewImage(feed);
   // Ringtone gets its own CTA (direct set-as-ringtone, no navigation) -
   // mantra/aarti/bhajan share the 'Listen'-into-full-player behavior.
   const isRingtoneType = feed.type === 'ringtone';
@@ -813,7 +819,12 @@ export default function AutoplayFeedCard({ feed, isActive, shouldMountVideo = tr
             onFinish={playOnce.onFinish}
           />
         ) : feed.url ? (
-          <FeedImage uri={feed.url} style={StyleSheet.absoluteFill} contentFit="cover" />
+          <FeedImage
+            uri={stillPreview.uri}
+            style={StyleSheet.absoluteFill}
+            contentFit="cover"
+            onError={stillPreview.onError}
+          />
         ) : (
           <View style={[StyleSheet.absoluteFill, styles.audioFallback]}>
             <Ionicons name="image" size={48} color={goldenTempleTheme.colors.primary.DEFAULT} />
