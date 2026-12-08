@@ -193,7 +193,9 @@ class ApiClient {
 
   async post<T>(url: string, data?: any, config?: any): Promise<T> {
     if (__DEV__) {
-      console.log(`url:${url}`,data)
+      // redactBodyInLogs: a body holding something private (e.g. an OTP code)
+      // is never printed, even in a Metro session.
+      console.log(`url:${url}`, config?.redactBodyInLogs ? '[body hidden]' : data)
     }
     const response = await this.client.post(url, data, config);
     return response.data;

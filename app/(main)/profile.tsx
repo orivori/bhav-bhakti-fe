@@ -23,6 +23,7 @@ import { getInstalledBuild } from '@/utils/appUpdate/installedBuild';
 import { showTestRewardedAd } from '@/features/ads/rewardedAd';
 import { useAdFlowStore } from '@/store/adFlowStore';
 import { isUpdatePromptAllowedOnThisBuild } from '@/utils/appUpdate/useUpdateRequirement';
+import { PhoneOtpTestDebugRow } from '@/features/phoneOtpTest/PhoneOtpTestDebugRow';
 
 // .dev-only: the stored flag can't be read with adb on this build, and it and
 // Android's own permission explain why the notification question did or didn't
@@ -576,6 +577,8 @@ export default function ProfileScreen() {
                 <Switch value={simulateNoAd} onValueChange={setSimulateNoAd} />
               </View>
               <NotificationDebugRow />
+              {/* Phone OTP through MSG91's widget on the dev backend (Subscription OTP Plan, 2026-12-08) */}
+              <PhoneOtpTestDebugRow />
               {/* What the update prompt sees on this phone - "older" means
                   the build has no expo-application (v7 or lower). */}
               <View style={[styles.optionItem, styles.optionItemStatic]}>
