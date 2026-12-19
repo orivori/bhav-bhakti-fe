@@ -573,3 +573,12 @@ Gemini 503s left 21/24 readings on 13 and 19 Nov. Now hourly 00:15–05:15 IST a
 - **Never accept a fixed code or special number** in our backend (§45).
 - **Secrets:** `MSG91_AUTH_KEY`, `MSG91_WIDGET_ID`, `MSG91_WIDGET_TOKEN` live only in the password manager and the Railway dev variables — never in chat, docs or git.
 - `scripts/msg91-widget-probe.js` (backend): committed on `develop` only (dev-only debug script; sends at most one real SMS, stops at the first success). Runs only with `railway run -s bhav-bhakti-be -e development`.
+
+## 161. Sessions and renewal (live 2026-12-19)
+
+- **Subscription work starts here.** Plan and decision log, read first: `D:\bhav_bhakti_Claude_docs\Bhav_Bhakti_Subscription_Master_Plan_2026-12-16.md` (D12, D13). It is the source of truth for OTP, trial, Razorpay and premium work.
+- **Session record = `login_history`:** `last_used_at` (written at most once an hour), `revoked_at`, `revoke_reason`; `session_id` unique and NOT NULL. `authenticate` loads the user and the session in one query and refuses a revoked session (401 `SESSION_REVOKED`); `POST /auth/logout` and `/auth/logout-all` revoke.
+- **`POST /auth/renew`:** valid token only, at most once a day, same session id, no new row.
+- **Settings:** `SESSION_ENFORCE_STRICT` (off), `GUEST_JWT_EXPIRES_IN`, `SESSION_RENEW_MIN_AGE_SECONDS`, `FIREBASE_LOGIN_MAX_AGE_SECONDS` (a stale Firebase sign-in is refused, audit §100(1)).
+- **On production `main`:** `2944e2e`, `79b43b7` (1a-1), `203e8e9`, `9025a52` (1a-2). Strict is off and `JWT_EXPIRES_IN` is still `10d`. Planned after clean logs (about 22 Dec): strict on, then `90d`. Next: 1a-3 (subscription table).
+- **Rules:** never write `last_used_at` (or anything per request) on `users`: its update trigger copies the row into `user_history`. Never log tokens, session ids or the session SQL. `JWT_EXPIRES_IN` must be typed like `90d`, never a bare number (read as milliseconds). §2's "10-day expiry" is being replaced by this work.
